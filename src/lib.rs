@@ -1,7 +1,7 @@
-use std::cmp::{max, Ordering};
+pub use itertools::Itertools;
+use std::cmp::{Ordering, max};
 use std::fmt;
 use std::ops::Index;
-pub use itertools::Itertools;
 
 pub mod template;
 
@@ -20,74 +20,80 @@ pub enum Dir {
 impl Dir {
     pub fn delta(&self) -> (isize, isize) {
         match self {
-            Dir::Up        => ( 0, -1),
-            Dir::UpRight   => ( 1, -1),
-            Dir::Right     => ( 1,  0),
-            Dir::DownRight => ( 1,  1),
-            Dir::Down      => ( 0,  1),
-            Dir::DownLeft  => (-1,  1),
-            Dir::Left      => (-1,  0),
-            Dir::UpLeft    => (-1, -1),
+            Dir::Up => (0, -1),
+            Dir::UpRight => (1, -1),
+            Dir::Right => (1, 0),
+            Dir::DownRight => (1, 1),
+            Dir::Down => (0, 1),
+            Dir::DownLeft => (-1, 1),
+            Dir::Left => (-1, 0),
+            Dir::UpLeft => (-1, -1),
         }
     }
 
     pub fn turn_right(&self) -> Self {
         match self {
-            Dir::Up        => Dir::Right,
-            Dir::UpRight   => Dir::DownRight,
-            Dir::Right     => Dir::Down,
+            Dir::Up => Dir::Right,
+            Dir::UpRight => Dir::DownRight,
+            Dir::Right => Dir::Down,
             Dir::DownRight => Dir::DownLeft,
-            Dir::Down      => Dir::Left,
-            Dir::DownLeft  => Dir::UpLeft,
-            Dir::Left      => Dir::Up,
-            Dir::UpLeft    => Dir::UpRight,
+            Dir::Down => Dir::Left,
+            Dir::DownLeft => Dir::UpLeft,
+            Dir::Left => Dir::Up,
+            Dir::UpLeft => Dir::UpRight,
         }
     }
 
     pub fn turn_left(&self) -> Self {
         match self {
-            Dir::Up        => Dir::Left,
-            Dir::UpRight   => Dir::UpLeft,
-            Dir::Right     => Dir::Up,
+            Dir::Up => Dir::Left,
+            Dir::UpRight => Dir::UpLeft,
+            Dir::Right => Dir::Up,
             Dir::DownRight => Dir::UpRight,
-            Dir::Down      => Dir::Right,
-            Dir::DownLeft  => Dir::DownRight,
-            Dir::Left      => Dir::Down,
-            Dir::UpLeft    => Dir::DownLeft,
+            Dir::Down => Dir::Right,
+            Dir::DownLeft => Dir::DownRight,
+            Dir::Left => Dir::Down,
+            Dir::UpLeft => Dir::DownLeft,
         }
     }
 
     pub fn turn_45_right(&self) -> Self {
         match self {
-            Dir::Up        => Dir::UpRight,
-            Dir::UpRight   => Dir::Right,
-            Dir::Right     => Dir::DownRight,
+            Dir::Up => Dir::UpRight,
+            Dir::UpRight => Dir::Right,
+            Dir::Right => Dir::DownRight,
             Dir::DownRight => Dir::Down,
-            Dir::Down      => Dir::DownLeft,
-            Dir::DownLeft  => Dir::Left,
-            Dir::Left      => Dir::UpLeft,
-            Dir::UpLeft    => Dir::Up,
+            Dir::Down => Dir::DownLeft,
+            Dir::DownLeft => Dir::Left,
+            Dir::Left => Dir::UpLeft,
+            Dir::UpLeft => Dir::Up,
         }
     }
 
     pub fn turn_45_left(&self) -> Self {
         match self {
-            Dir::Up        => Dir::UpLeft,
-            Dir::UpRight   => Dir::Up,
-            Dir::Right     => Dir::UpRight,
+            Dir::Up => Dir::UpLeft,
+            Dir::UpRight => Dir::Up,
+            Dir::Right => Dir::UpRight,
             Dir::DownRight => Dir::Right,
-            Dir::Down      => Dir::DownRight,
-            Dir::DownLeft  => Dir::Down,
-            Dir::Left      => Dir::DownLeft,
-            Dir::UpLeft    => Dir::Left,
+            Dir::Down => Dir::DownRight,
+            Dir::DownLeft => Dir::Down,
+            Dir::Left => Dir::DownLeft,
+            Dir::UpLeft => Dir::Left,
         }
     }
 
     pub const ALL: [Dir; 4] = [Dir::Up, Dir::Down, Dir::Left, Dir::Right];
 
     pub const ALL_WITH_DIAGONALS: [Dir; 8] = [
-        Dir::Up, Dir::UpRight, Dir::Right, Dir::DownRight,
-        Dir::Down, Dir::DownLeft, Dir::Left, Dir::UpLeft
+        Dir::Up,
+        Dir::UpRight,
+        Dir::Right,
+        Dir::DownRight,
+        Dir::Down,
+        Dir::DownLeft,
+        Dir::Left,
+        Dir::UpLeft,
     ];
 }
 
@@ -106,6 +112,7 @@ pub fn lcm(a: u64, b: u64) -> u64 {
     (a * b) / gcd(a, b)
 }
 
+#[inline(always)]
 pub fn fast_parse(bytes: &[u8]) -> i32 {
     let mut n = 0;
     for &b in bytes {
@@ -114,6 +121,7 @@ pub fn fast_parse(bytes: &[u8]) -> i32 {
     n
 }
 
+#[inline(always)]
 pub fn fast_parse_u64(bytes: &[u8]) -> u64 {
     let mut n = 0;
     for &b in bytes {
@@ -161,16 +169,13 @@ pub fn make_grid(input: &str) -> Vec<Vec<u8>> {
 pub fn make_grid_int(input: &str) -> Vec<Vec<u32>> {
     input
         .lines()
-        .map(|line| {
-            line.bytes()
-                .map(|b| (b - b'0') as u32)
-                .collect()
-        })
+        .map(|line| line.bytes().map(|b| (b - b'0') as u32).collect())
         .collect_vec()
 }
 
 pub fn get_area_polygon(corners: Vec<(i32, i32)>) -> u64 {
-    let sum: i64 = corners.iter()
+    let sum: i64 = corners
+        .iter()
         .circular_tuple_windows()
         .map(|(p1, p2)| (p1.0 as i64 * p2.1 as i64) - (p2.0 as i64 * p1.1 as i64))
         .sum();
@@ -187,7 +192,9 @@ pub struct State {
 
 impl Ord for State {
     fn cmp(&self, other: &Self) -> Ordering {
-        other.cost.cmp(&self.cost)
+        other
+            .cost
+            .cmp(&self.cost)
             .then_with(|| self.position.cmp(&other.position))
     }
 }
@@ -207,8 +214,16 @@ pub struct Grid<T> {
 
 impl<T> Grid<T> {
     pub fn new(width: usize, height: usize, data: Vec<T>) -> Self {
-        assert_eq!(width * height, data.len(), "Data size does not match dimensions");
-        Self { width, height, data }
+        assert_eq!(
+            width * height,
+            data.len(),
+            "Data size does not match dimensions"
+        );
+        Self {
+            width,
+            height,
+            data,
+        }
     }
 
     // F is a function that takes a byte (u8) and returns a T
@@ -221,12 +236,18 @@ impl<T> Grid<T> {
         let mut width = 0;
 
         for line in input.lines() {
-            if width == 0 { width = line.len(); }
+            if width == 0 {
+                width = line.len();
+            }
             data.extend(line.bytes().map(&transform));
             height += 1;
         }
 
-        Self { width, height, data }
+        Self {
+            width,
+            height,
+            data,
+        }
     }
 
     pub fn get(&self, x: usize, y: usize) -> Option<&T> {
@@ -243,7 +264,7 @@ impl<T> Grid<T> {
             None
         }
     }
-    
+
     pub fn get_isize(&self, x: isize, y: isize) -> &T {
         &self.data[(y * self.width as isize + x) as usize]
     }
@@ -257,39 +278,49 @@ impl<T> Grid<T> {
         }
     }
 
-    pub fn width(&self) -> usize { self.width }
-    pub fn height(&self) -> usize { self.height }
-
-    pub fn neighbors_locations(&self, x: usize, y: usize) -> impl Iterator<Item = (usize, usize)> + '_ {
-        Dir::ALL.iter().filter_map(move |&dir| {
-            self.step(x, y, dir)
-        })
+    pub fn width(&self) -> usize {
+        self.width
+    }
+    pub fn height(&self) -> usize {
+        self.height
     }
 
-    pub fn neighbors_with_diagonals_locations(&self, x: usize, y: usize) -> impl Iterator<Item = (usize, usize)> + '_ {
-        Dir::ALL_WITH_DIAGONALS.iter().filter_map(move |&dir| {
-            self.step(x, y, dir)
-        })
+    pub fn neighbors_locations(
+        &self,
+        x: usize,
+        y: usize,
+    ) -> impl Iterator<Item = (usize, usize)> + '_ {
+        Dir::ALL.iter().filter_map(move |&dir| self.step(x, y, dir))
     }
 
-    pub fn neighbors_with_dir_locations(&self, x: usize, y: usize) -> impl Iterator<Item = (Dir, (usize, usize))> + '_ {
-        Dir::ALL.iter().filter_map(move |&dir| {
-            self.step(x, y, dir).map(|coord| (dir, coord))
-        })
+    pub fn neighbors_with_diagonals_locations(
+        &self,
+        x: usize,
+        y: usize,
+    ) -> impl Iterator<Item = (usize, usize)> + '_ {
+        Dir::ALL_WITH_DIAGONALS
+            .iter()
+            .filter_map(move |&dir| self.step(x, y, dir))
+    }
+
+    pub fn neighbors_with_dir_locations(
+        &self,
+        x: usize,
+        y: usize,
+    ) -> impl Iterator<Item = (Dir, (usize, usize))> + '_ {
+        Dir::ALL
+            .iter()
+            .filter_map(move |&dir| self.step(x, y, dir).map(|coord| (dir, coord)))
     }
 
     pub fn neighbors(&self, x: usize, y: usize) -> impl Iterator<Item = &T> + '_ {
         self.neighbors_locations(x, y)
-            .filter_map(move |(nx, ny)| {
-                self.get(nx, ny)
-            })
+            .filter_map(move |(nx, ny)| self.get(nx, ny))
     }
 
     pub fn neighbors_with_diagonals(&self, x: usize, y: usize) -> impl Iterator<Item = &T> + '_ {
         self.neighbors_with_diagonals_locations(x, y)
-            .filter_map(move |(nx, ny)| {
-                self.get(nx, ny)
-            })
+            .filter_map(move |(nx, ny)| self.get(nx, ny))
     }
 
     #[inline(always)]
@@ -299,8 +330,7 @@ impl<T> Grid<T> {
         let nx = (x as isize) + dx;
         let ny = (y as isize) + dy;
 
-        if nx >= 0 && nx < (self.width as isize)
-            && ny >= 0 && ny < (self.height as isize) {
+        if nx >= 0 && nx < (self.width as isize) && ny >= 0 && ny < (self.height as isize) {
             Some((nx as usize, ny as usize))
         } else {
             None
@@ -330,12 +360,16 @@ impl<T: fmt::Display> fmt::Display for Grid<T> {
 
 impl<T: PartialEq> Grid<T> {
     pub fn find(&self, target: &T) -> Option<(usize, usize)> {
-        self.data.iter().position(|r| r == target)
+        self.data
+            .iter()
+            .position(|r| r == target)
             .map(|idx| (idx % self.width, idx / self.width))
     }
 
     pub fn find_all(&self, target: &T) -> Vec<(usize, usize)> {
-        self.data.iter().enumerate()
+        self.data
+            .iter()
+            .enumerate()
             .filter(|(_, r)| *r == target)
             .map(|(idx, _)| (idx % self.width, idx / self.width))
             .collect()
