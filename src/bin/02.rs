@@ -63,6 +63,7 @@ pub fn part_two(input: &str) -> Option<u64> {
     let total: u64 = totals.iter().sum();
     let trailing_empty = totals.iter().rev().take_while(|&&n| n == 0).count() as u64;
     Some(6 * total + trailing_empty + 1 - 6)
+    // Some(6 * input.len() as u64 - 5)
 }
 
 #[allow(dead_code)]
