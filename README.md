@@ -23,11 +23,11 @@ Solutions for [Advent of Code](https://adventofcode.com/) in [Rust](https://www.
 | :---: | :---: | :---:  |
 | [Day 1](./src/bin/01.rs) | `1.7µs` | `1.8µs` |
 | [Day 2](./src/bin/02.rs) | `106.0ns` | `59.0ns` |
-| [Day 3](./src/bin/03.rs) | `9.4µs` | `1.0ms` |
+| [Day 3](./src/bin/03.rs) | `9.5µs` | `874.2µs` |
 | [Day 4](./src/bin/04.rs) | `56.3µs` | `23.2µs` |
 | [Day 5](./src/bin/05.rs) | `831.0ns` | `198.6µs` |
 
-**Total: 1.29ms**
+**Total: 1.17ms**
 <!--- benchmarking table --->
 
 ---

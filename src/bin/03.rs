@@ -2,7 +2,10 @@ advent_of_code::solution!(3);
 
 pub fn part_one(input: &str) -> Option<u64> {
     let bytes = input.as_bytes();
-    let width = bytes.iter().position(|&c| c == b'\n').unwrap_or(bytes.len());
+    let width = bytes
+        .iter()
+        .position(|&c| c == b'\n')
+        .unwrap_or(bytes.len());
     let stride = width + 1;
     let height = (bytes.len() + 1) / stride;
     let is_tree = |r: usize, c: usize| bytes[r * stride + c] == b'#';
@@ -13,7 +16,12 @@ pub fn part_one(input: &str) -> Option<u64> {
     for x in 0..height {
         cols.clear();
         let row = &bytes[(x * stride)..(x * stride + width)];
-        cols.extend(row.iter().enumerate().filter(|&(_, &c)| c == b'#').map(|(j, _)| j));
+        cols.extend(
+            row.iter()
+                .enumerate()
+                .filter(|&(_, &c)| c == b'#')
+                .map(|(j, _)| j),
+        );
 
         let max_d = height - 1 - x;
         for (a, &y) in cols.iter().enumerate() {
@@ -33,10 +41,13 @@ pub fn part_one(input: &str) -> Option<u64> {
 
 pub fn part_two(input: &str) -> Option<u64> {
     let bytes = input.as_bytes();
-    let width = bytes.iter().position(|&c| c == b'\n').unwrap_or(bytes.len());
+    let width = bytes
+        .iter()
+        .position(|&c| c == b'\n')
+        .unwrap_or(bytes.len());
     let stride = width + 1;
     let height = (bytes.len() + 1) / stride;
-    let is_tree = |r: usize, c: usize| bytes[r * stride + c] == b'#';
+    let get_value = |r: usize, c: usize| bytes[r * stride + c];
 
     let rows: Vec<Vec<usize>> = (0..height)
         .map(|r| {
@@ -52,22 +63,24 @@ pub fn part_two(input: &str) -> Option<u64> {
     let mut result = 0u64;
 
     for x in 0..height {
-        for &y in &rows[x] {
-            for dx in 1..height - x {
+        for dx in 1..height - x {
+            let row = &rows[x + dx];
+            let mut start = 0;
+            for &y in &rows[x] {
                 if y + dx >= width {
                     break;
                 }
+                while start < row.len() && row[start] < y {
+                    start += 1;
+                }
                 let max_dy = x.min(width - 1 - y - dx);
-                let row = &rows[x + dx];
-                let start = row.partition_point(|&c| c < y);
                 for &jy in &row[start..] {
                     let dy = jy - y;
                     if dy > max_dy {
                         break;
                     }
-                    if is_tree(x + dx - dy, y + dy + dx) && is_tree(x - dy, y + dx) {
-                        result += 1;
-                    }
+                    result += (get_value(x + dx - dy, y + dy + dx) & get_value(x - dy, y + dx) & 1)
+                        as u64;
                 }
             }
         }

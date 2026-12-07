@@ -34,7 +34,7 @@ fn parse(input: &str) -> Vec<Button> {
 fn press(v: u32, b: Button) -> u32 {
     match b {
         Button::Oct if v > 4095 => return u32::MAX,
-        Button::Append(_) if v > 999 => return u32::MAX, 
+        Button::Append(_) if v > 999 => return u32::MAX,
         _ => {}
     }
     match b {

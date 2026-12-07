@@ -29,9 +29,8 @@ fn min_instructions(barcode: &[u8]) -> u64 {
         let first_colour = barcode[first];
         for second in first + 1..length {
             let second_colour = barcode[second];
-            let is_conflict = (first_colour != b'?')
-                & (second_colour != b'?')
-                & (first_colour != second_colour);
+            let is_conflict =
+                (first_colour != b'?') & (second_colour != b'?') & (first_colour != second_colour);
             let distance = second - first;
             conflict_mask |= (is_conflict as u32) << (distance - 1);
         }
@@ -54,19 +53,20 @@ pub fn part_one(input: &str) -> Option<u64> {
 fn quickly_rejected(barcode: &[u8], period: usize) -> bool {
     (0..period.min(2)).any(|start| {
         let mut colour: Option<u8> = None;
-        !(start..barcode.len()).step_by(period).all(|i| match barcode[i] {
-            b'?' => true,
-            c => match colour {
-                None => {
-                    colour = Some(c);
-                    true
-                }
-                Some(seen) => seen == c,
-            },
-        })
+        !(start..barcode.len())
+            .step_by(period)
+            .all(|i| match barcode[i] {
+                b'?' => true,
+                c => match colour {
+                    None => {
+                        colour = Some(c);
+                        true
+                    }
+                    Some(seen) => seen == c,
+                },
+            })
     })
 }
-
 
 fn fits(barcode: &[u8], period: usize, colours: &mut Vec<u8>) -> bool {
     colours.clear();
